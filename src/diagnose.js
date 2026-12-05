@@ -86,7 +86,7 @@ export async function diagnoseImage(imageBuffer, mime, userText, apiKey) {
       },
     ],
     max_tokens: 1200,
-    temperature: 0.2,
+    temperature: 0,
   };
   const res = await fetch(`${ROUTER}/chat/completions`, {
     method: "POST",
