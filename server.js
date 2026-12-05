@@ -58,7 +58,7 @@ app.get("/api/repairers", async (req, res) => {
       console.error("overpass:", e.message);
     }
     const merged = mergeRepairers(osm.list, listSelfRepairers(), lat, lon);
-    res.json({ repairers: merged, overpassSlow, placeLabel });
+    res.json({ repairers: merged, overpassSlow, placeLabel, lat, lon });
   } catch (err) {
     console.error("repairers error:", err.message);
     res.status(500).json({ error: "could not load repairers" });

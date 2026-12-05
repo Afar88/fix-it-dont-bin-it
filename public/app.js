@@ -282,6 +282,66 @@ async function geocodeInBrowser(city) {
   return null;
 }
 
+const OVERPASS_MIRRORS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+];
+const RADIUS_M = 10000;
+
+function overpassQuery(lat, lon) {
+  const a = `(around:${RADIUS_M},${lat},${lon})`;
+  return `[out:json][timeout:25];(
+node["shop"~"^(mobile_phone|electronics|computer|shoe_repair|bicycle)$"]${a};
+node["craft"~"^(electronics_repair|shoemaker|tailor)$"]${a};
+node["repair"]${a};
+way["shop"~"^(mobile_phone|electronics|computer|shoe_repair|bicycle)$"]${a};
+way["craft"~"^(electronics_repair|shoemaker|tailor)$"]${a};
+);out center tags 60;`;
+}
+
+async function overpassInBrowser(lat, lon) {
+  const body = "data=" + encodeURIComponent(overpassQuery(lat, lon));
+  for (const url of OVERPASS_MIRRORS) {
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 20000);
+      const res = await fetch(url, { method: "POST", body, signal: ctrl.signal,
+        headers: { "Content-Type": "application/x-www-form-urlencoded" } });
+      clearTimeout(t);
+      const text = await res.text();
+      if (!res.ok || !text.trimStart().startsWith("{")) continue;
+      const els = JSON.parse(text).elements || [];
+      return els.map((el) => {
+        const tags = el.tags || {};
+        return {
+          name: tags.name || tags.brand || "Repair shop",
+          skills: tags.craft || tags.shop || tags.repair || "repair",
+          phone: tags.phone || tags["contact:phone"] || "",
+          lat: el.lat ?? el.center?.lat,
+          lon: el.lon ?? el.center?.lon,
+          source: "osm",
+        };
+      }).filter((r) => typeof r.lat === "number" && typeof r.lon === "number");
+    } catch { /* try next mirror */ }
+  }
+  return null;
+}
+
+function kmBetween(lat1, lon1, lat2, lon2) {
+  const R = 6371, d = Math.PI / 180;
+  const a = Math.sin((lat2 - lat1) * d / 2) ** 2 +
+    Math.cos(lat1 * d) * Math.cos(lat2 * d) * Math.sin((lon2 - lon1) * d / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+
+function mergeLists(selfList, osmList, lat, lon) {
+  const all = [...selfList, ...osmList];
+  for (const r of all) r.distanceKm = Math.round(kmBetween(lat, lon, r.lat, r.lon) * 10) / 10;
+  all.sort((a, b) => a.distanceKm - b.distanceKm);
+  return all.filter((r) => r.distanceKm <= 10.5).slice(0, 40);
+}
+
 async function loadRepairers(q) {
   repairersLoadedOnce = true;
   $("repairer-status").innerHTML = `<div class="notice">Looking for repairers… the map database can be slow, give it a moment.</div>`;
@@ -298,6 +358,15 @@ async function loadRepairers(q) {
     const res = await fetch("/api/repairers?" + params);
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "could not load");
+    if (data.overpassSlow && data.lat != null) {
+      // The server's datacenter IP is often turned away by public Overpass mirrors.
+      // Ask OpenStreetMap straight from the phone instead and merge the results.
+      const osm = await overpassInBrowser(data.lat, data.lon);
+      if (osm) {
+        data.repairers = mergeLists(data.repairers, osm, data.lat, data.lon);
+        data.overpassSlow = false;
+      }
+    }
     renderRepairers(data);
   } catch (e) {
     $("repairer-status").innerHTML = `<div class="notice">😕 ${esc(e.message)}. The free map database is sometimes slow — try again in a moment.</div>`;
