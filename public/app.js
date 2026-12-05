@@ -259,12 +259,42 @@ $("city").addEventListener("keydown", (e) => {
   if (e.key === "Enter") $("city-btn").click();
 });
 
+async function geocodeInBrowser(city) {
+  // OSM geocoders welcome browser traffic; server-side datacenter IPs often get blocked.
+  for (const url of [
+    `https://photon.komoot.io/api/?q=${encodeURIComponent(city)}&limit=1`,
+  ]) {
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+      const f = data.features?.[0];
+      if (f) {
+        const [lon, lat] = f.geometry.coordinates;
+        return { lat, lon };
+      }
+    } catch { /* try next */ }
+  }
+  try {
+    const res = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(city)}&format=json&limit=1`);
+    const arr = await res.json();
+    if (arr.length) return { lat: parseFloat(arr[0].lat), lon: parseFloat(arr[0].lon) };
+  } catch { /* fall through */ }
+  return null;
+}
+
 async function loadRepairers(q) {
   repairersLoadedOnce = true;
   $("repairer-status").innerHTML = `<div class="notice">Looking for repairers… the map database can be slow, give it a moment.</div>`;
   $("repairer-list").innerHTML = "";
   try {
-    const params = q.city ? `city=${encodeURIComponent(q.city)}` : `lat=${q.lat}&lon=${q.lon}`;
+    if (q.city) {
+      const geo = await geocodeInBrowser(q.city);
+      if (geo) {
+        q = { lat: geo.lat, lon: geo.lon };
+      }
+      // if browser geocoding fails we fall back to the server's own geocoding below
+    }
+    const params = q.city && !q.lat ? `city=${encodeURIComponent(q.city)}` : `lat=${q.lat}&lon=${q.lon}`;
     const res = await fetch("/api/repairers?" + params);
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "could not load");
