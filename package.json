@@ -4,7 +4,9 @@
   "description": "AI repair assistant that keeps broken items out of the dump",
   "license": "MIT",
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "start": "node server.js",
     "test": "node --test tests/*.test.mjs",
