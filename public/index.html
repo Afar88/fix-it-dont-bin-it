@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fix It, Don't Bin It</title>
+<meta name="description" content="Snap a broken item, get a repair plan, find a nearby repairer, keep it out of the dump.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>">
+</head>
+<body>
+<header>
+  <h1>🔧 Fix It, Don't Bin It</h1>
+  <p id="tagline">Snap it. Fix it. Save it from the dump.</p>
+</header>
+<main>
+  <!-- ============ FIX TAB ============ -->
+  <section id="tab-fix">
+    <div id="fix-home">
+      <div class="card">
+        <button class="big-btn" id="snap-btn">📷 Snap a broken item</button>
+        <input type="file" id="photo-input" accept="image/*" capture="environment" class="hidden">
+        <img id="preview" class="preview-img hidden" alt="Your broken item">
+        <label for="problem">What's wrong? <span class="muted small">(optional but helps)</span></label>
+        <textarea id="problem" placeholder="e.g. it stopped turning on after it fell"></textarea>
+        <div style="margin-top:12px">
+          <button class="big-btn" id="diagnose-btn" disabled>Diagnose it</button>
+        </div>
+      </div>
+      <div class="card">
+        <strong>Try a sample</strong>
+        <p class="muted small">No broken item nearby? Test with one of these:</p>
+        <div class="samples" id="samples"></div>
+      </div>
+    </div>
+
+    <div id="fix-loading" class="hidden">
+      <div class="spinner"></div>
+      <p class="center muted">Our AI is looking at your item…<br><span class="small">this can take up to a minute on slow connections</span></p>
+    </div>
+
+    <div id="fix-result" class="hidden"></div>
+  </section>
+
+  <!-- ============ REPAIRERS TAB ============ -->
+  <section id="tab-repairers" class="hidden">
+    <div class="card">
+      <strong>Find repairers near you</strong>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <button class="big-btn" id="geo-btn" style="flex:1;min-width:150px">📍 Use my location</button>
+      </div>
+      <label for="city">or type a city</label>
+      <div style="display:flex;gap:8px">
+        <input type="text" id="city" placeholder="e.g. Lagos or Auchi" style="flex:1">
+        <button class="big-btn secondary" id="city-btn" style="width:auto;padding:0 20px">Go</button>
+      </div>
+    </div>
+    <div id="repairer-status"></div>
+    <div id="repairer-list"></div>
+    <div class="card">
+      <strong>Add a repairer</strong>
+      <p class="muted small">Know a local fixer? List them here so neighbours can find them.</p>
+      <label for="r-name">Name</label>
+      <input type="text" id="r-name" placeholder="e.g. Emeka Phone Clinic">
+      <label for="r-skills">What they fix</label>
+      <input type="text" id="r-skills" placeholder="e.g. phones, screens, charging ports">
+      <label for="r-area">Area</label>
+      <input type="text" id="r-area" placeholder="e.g. Ikeja, Lagos">
+      <label for="r-whatsapp">WhatsApp number <span class="muted small">(with country code)</span></label>
+      <input type="tel" id="r-whatsapp" placeholder="+234…">
+      <label for="r-pin">Location pin</label>
+      <div style="display:flex;gap:8px">
+        <input type="text" id="r-pin" placeholder="lat, lon — or use the button" style="flex:1">
+        <button class="big-btn secondary" id="r-pin-btn" style="width:auto;padding:0 14px">📍 Mine</button>
+      </div>
+      <div style="margin-top:12px"><button class="big-btn" id="r-submit">List this repairer</button></div>
+      <p id="r-msg" class="small" style="margin-top:8px"></p>
+    </div>
+  </section>
+
+  <!-- ============ IMPACT TAB ============ -->
+  <section id="tab-impact" class="hidden">
+    <div class="card">
+      <strong>Impact so far</strong>
+      <p class="muted small">Live counts from everyone using this app.</p>
+      <div class="stat-grid" id="impact-grid"></div>
+    </div>
+    <div class="card">
+      <strong>Why it matters</strong>
+      <p class="small" style="margin-top:6px">
+        E-waste is the fastest-growing waste stream in the world. Most "broken" items need one cheap part
+        or ten minutes of careful work. Every repair keeps materials in use, avoids new manufacturing,
+        and keeps toxic batteries and electronics out of the soil.
+      </p>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button data-tab="fix" class="active"><span class="ico">🛠️</span>Fix</button>
+  <button data-tab="repairers"><span class="ico">📍</span>Repairers</button>
+  <button data-tab="impact"><span class="ico">🌍</span>Impact</button>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>

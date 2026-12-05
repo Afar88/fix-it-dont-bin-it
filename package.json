@@ -1,0 +1,18 @@
+{
+  "name": "fix-it-dont-bin-it",
+  "version": "1.0.0",
+  "description": "AI repair assistant that keeps broken items out of the dump",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.mjs",
+    "eval": "node scripts/eval/eval.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.10.0",
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.2"
+  }
+}

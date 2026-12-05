@@ -1,0 +1,37 @@
+{
+  "model": "alibaba/qwen3-vl-30b-a3b-instruct",
+  "date": "2026-12-05",
+  "total": 4,
+  "correct": 3,
+  "accuracy": 0.75,
+  "rows": [
+    {
+      "file": "shoe.jpg",
+      "expected": "easy_fix",
+      "got": "easy_fix",
+      "correct": true,
+      "confidence": "high"
+    },
+    {
+      "file": "fan.jpg",
+      "expected": "needs_part",
+      "got": "needs_part",
+      "correct": true,
+      "confidence": "high"
+    },
+    {
+      "file": "screen.jpg",
+      "expected": "needs_pro",
+      "got": "needs_pro",
+      "correct": true,
+      "confidence": "high"
+    },
+    {
+      "file": "charger.jpg",
+      "expected": "not_fixable",
+      "got": "needs_part",
+      "correct": false,
+      "confidence": "high"
+    }
+  ]
+}
