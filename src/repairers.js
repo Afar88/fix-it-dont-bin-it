@@ -32,8 +32,19 @@ out center tags 60;`;
 }
 
 export async function geocodeCity(city) {
+  const safe = String(city).replace(/["\\\]]/g, "").slice(0, 80);
+  // Primary: Overpass place-node lookup — works from datacenter IPs, no key.
+  const q = `[out:json][timeout:10];(node["place"~"^(city|town|village)$"]["name"~"^${safe}$",i];way["place"~"^(city|town|village)$"]["name"~"^${safe}$",i];relation["place"~"^(city|town)$"]["name"~"^${safe}$",i];);out center 1;`;
+  try {
+    const data = await overpassPost(q, 12000);
+    const el = data?.elements?.[0];
+    if (el) {
+      const lat = el.lat ?? el.center?.lat;
+      const lon = el.lon ?? el.center?.lon;
+      if (typeof lat === "number") return { lat, lon, label: el.tags?.name || city };
+    }
+  } catch { /* fall through to web geocoders */ }
   const ua = { "User-Agent": "fix-it-dont-bin-it/1.0 (hackathon project)" };
-  // Photon first: OSM-based, tolerant of datacenter IPs. Nominatim as fallback.
   try {
     const res = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(city)}&limit=1`, {
       headers: ua, signal: AbortSignal.timeout(10000),
@@ -47,21 +58,20 @@ export async function geocodeCity(city) {
         return { lat, lon, label: [p.name, p.state, p.country].filter(Boolean).join(", ") };
       }
     }
-  } catch { /* fall through to nominatim */ }
-  const res = await fetch(`${NOMINATIM_URL}?q=${encodeURIComponent(city)}&format=json&limit=1`, {
-    headers: ua, signal: AbortSignal.timeout(10000),
-  });
-  if (!res.ok) throw new Error("geocoding failed");
-  const arr = await res.json();
-  if (!arr.length) return null;
-  return { lat: parseFloat(arr[0].lat), lon: parseFloat(arr[0].lon), label: arr[0].display_name };
+  } catch { /* ignore */ }
+  try {
+    const res = await fetch(`${NOMINATIM_URL}?q=${encodeURIComponent(city)}&format=json&limit=1`, {
+      headers: ua, signal: AbortSignal.timeout(10000),
+    });
+    if (res.ok) {
+      const arr = await res.json();
+      if (arr.length) return { lat: parseFloat(arr[0].lat), lon: parseFloat(arr[0].lon), label: arr[0].display_name };
+    }
+  } catch { /* ignore */ }
+  return null;
 }
 
-export async function fetchOsmRepairers(lat, lon) {
-  const key = `${lat.toFixed(1)},${lon.toFixed(1)}`;
-  const cached = cacheGet(key, CACHE_TTL);
-  if (cached) return { list: cached, cached: true };
-  let data = null;
+async function overpassPost(query, timeoutMs) {
   let lastErr = null;
   for (const endpoint of OVERPASS_ENDPOINTS) {
     try {
@@ -71,19 +81,25 @@ export async function fetchOsmRepairers(lat, lon) {
           "Content-Type": "application/x-www-form-urlencoded",
           "User-Agent": "fix-it-dont-bin-it/1.0 (https://github.com/Afar88/fix-it-dont-bin-it)",
         },
-        body: "data=" + encodeURIComponent(buildQuery(lat, lon)),
-        signal: AbortSignal.timeout(25000),
+        body: "data=" + encodeURIComponent(query),
+        signal: AbortSignal.timeout(timeoutMs),
       });
       if (!res.ok) throw new Error(`Overpass error ${res.status}`);
       const text = await res.text();
       if (!text.trimStart().startsWith("{")) throw new Error("Overpass returned non-JSON");
-      data = JSON.parse(text);
-      break;
+      return JSON.parse(text);
     } catch (e) {
       lastErr = e;
     }
   }
-  if (!data) throw lastErr || new Error("all Overpass endpoints failed");
+  throw lastErr || new Error("all Overpass endpoints failed");
+}
+
+export async function fetchOsmRepairers(lat, lon) {
+  const key = `${lat.toFixed(1)},${lon.toFixed(1)}`;
+  const cached = cacheGet(key, CACHE_TTL);
+  if (cached) return { list: cached, cached: true };
+  const data = await overpassPost(buildQuery(lat, lon), 25000);
   const list = (data.elements || []).map((el) => {
     const tags = el.tags || {};
     const elLat = el.lat ?? el.center?.lat;
