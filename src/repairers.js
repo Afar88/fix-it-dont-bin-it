@@ -32,10 +32,24 @@ out center tags 60;`;
 }
 
 export async function geocodeCity(city) {
-  const url = `${NOMINATIM_URL}?q=${encodeURIComponent(city)}&format=json&limit=1`;
-  const res = await fetch(url, {
-    headers: { "User-Agent": "fix-it-dont-bin-it/1.0 (hackathon project)" },
-    signal: AbortSignal.timeout(10000),
+  const ua = { "User-Agent": "fix-it-dont-bin-it/1.0 (hackathon project)" };
+  // Photon first: OSM-based, tolerant of datacenter IPs. Nominatim as fallback.
+  try {
+    const res = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(city)}&limit=1`, {
+      headers: ua, signal: AbortSignal.timeout(10000),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const f = data.features?.[0];
+      if (f) {
+        const [lon, lat] = f.geometry.coordinates;
+        const p = f.properties || {};
+        return { lat, lon, label: [p.name, p.state, p.country].filter(Boolean).join(", ") };
+      }
+    }
+  } catch { /* fall through to nominatim */ }
+  const res = await fetch(`${NOMINATIM_URL}?q=${encodeURIComponent(city)}&format=json&limit=1`, {
+    headers: ua, signal: AbortSignal.timeout(10000),
   });
   if (!res.ok) throw new Error("geocoding failed");
   const arr = await res.json();
