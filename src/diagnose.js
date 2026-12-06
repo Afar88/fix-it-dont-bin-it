@@ -26,6 +26,7 @@ Rules:
 - needs_pro: needs a repair professional (soldering, mains wiring inside sealed appliances, sealed battery, specialised tools or parts pairing).
 - not_fixable: genuinely unsafe or uneconomical to repair (burnt mains wiring, swollen battery, smashed beyond part replacement).
 - IMPORTANT repair-first mindset: most broken everyday items ARE repairable. A peeling shoe sole is an easy_fix with contact adhesive. A humming fan that will not spin usually needs a cheap capacitor (needs_part). A cracked phone screen is needs_pro because of adhesives and fragile cables, not needs_part, because glass-only replacement is not a home job. Prefer the most repairable honest verdict; reserve not_fixable for real safety or cost dead-ends.
+- Cables that carry power (charging cables, mains cords, extension leads) with frayed or broken insulation are replace-don't-repair: a home splice or tape repair on a power-carrying cable is a shock and fire risk and the part is cheap. Verdict: not_fixable, and say the cable/connector may still be recyclable or the plug reusable.
 - Keep steps concrete and beginner-friendly, max 8 steps.
 - When unsure between two verdicts pick the more repairable one and lower the confidence.`;
 

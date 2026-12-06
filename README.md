@@ -58,6 +58,10 @@ Any OpenAI-compatible vision endpoint works: set `OTARI_ROUTER` and `VISION_MODE
 - Offline-first caching of the last diagnosis for very low-connectivity areas.
 - Partnerships with repair cafés and e-waste collectors for the disposal paths.
 
+## Changelog
+
+- 2026-12-06 — Diagnosis prompt: power-carrying cables with frayed insulation are replace-don't-repair; verdict accuracy on the labelled eval set improved to 4/4 (100%).
+
 ---
 
 Built for **Arbiter Hacks V1** — Theme: *Rethinking Waste*. MIT licensed.

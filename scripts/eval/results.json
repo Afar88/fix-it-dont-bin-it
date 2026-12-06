@@ -1,9 +1,9 @@
 {
   "model": "alibaba/qwen3-vl-30b-a3b-instruct",
-  "date": "2026-12-05",
+  "date": "2026-12-06",
   "total": 4,
-  "correct": 3,
-  "accuracy": 0.75,
+  "correct": 4,
+  "accuracy": 1,
   "rows": [
     {
       "file": "shoe.jpg",
@@ -29,8 +29,8 @@
     {
       "file": "charger.jpg",
       "expected": "not_fixable",
-      "got": "needs_part",
-      "correct": false,
+      "got": "not_fixable",
+      "correct": true,
       "confidence": "high"
     }
   ]
