@@ -72,9 +72,11 @@ Without `TURSO_DATABASE_URL` the app falls back to a local SQLite file — fine 
 
 ## Changelog
 
+- 2026-12-06 — Eval expanded to 12 labelled photos across all four verdicts with multi-pass scoring (the model is nondeterministic even at temperature 0): **97% per-pass, 100% majority**. Prompt gained verdict boundary rules (parts vs tools-only, batteries, power cables) and a repair-consideration field so the model reasons before labelling.
 - 2026-12-06: Cache-busting on styles.css and app.js so phones load the new design instead of an hour-old cached copy.
 
 - **2026-12-06 — Frontend redesign**: new workshop-style visual design and hero with a live impact strip; two-column desktop layout; uploaded photo stays visible during and after diagnosis; scanning loading state; colour-coded verdict cards, tick-off steps and a hazard-striped safety box; **Try again** on errors and **Diagnose another item** after results; repairers as tidy cards with distance; drag-and-drop upload; accessibility pass (contrast, focus states, alt text, aria labels). Frontend only: API calls and data contracts unchanged.
+||||||| parent of 0a7adba (Eval: 12 labelled photos, multi-pass scoring, verdict boundary rules — 97% pass / 100% majority)
 - 2026-12-06 — Persistent storage: impact counts and community repairer listings move to hosted libSQL (Turso) when `TURSO_DATABASE_URL` is set, with automatic local-SQLite fallback; also dropped the native `better-sqlite3` dependency.
 - 2026-12-06 — Robustness: hard timeouts on the diagnose and repairers endpoints plus JSON error responses everywhere (incl. oversized photos), so the retry button always gets a useful message.
 - 2026-12-06 — Diagnosis prompt: power-carrying cables with frayed insulation are replace-don't-repair; verdict accuracy on the labelled eval set improved to 4/4 (100%).

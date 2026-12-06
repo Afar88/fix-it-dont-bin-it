@@ -1,37 +1,154 @@
 {
   "model": "alibaba/qwen3-vl-30b-a3b-instruct",
   "date": "2026-12-06",
-  "total": 4,
-  "correct": 4,
-  "accuracy": 1,
+  "passes": 3,
+  "photos": 12,
+  "passAccuracy": 0.972,
+  "majorityAccuracy": 1,
   "rows": [
+    {
+      "file": "chair.jpg",
+      "expected": "easy_fix",
+      "verdicts": [
+        "easy_fix",
+        "easy_fix",
+        "easy_fix"
+      ],
+      "hits": 3,
+      "majority": "easy_fix",
+      "majorityCorrect": true
+    },
+    {
+      "file": "earpad.jpg",
+      "expected": "easy_fix",
+      "verdicts": [
+        "easy_fix",
+        "easy_fix",
+        "easy_fix"
+      ],
+      "hits": 3,
+      "majority": "easy_fix",
+      "majorityCorrect": true
+    },
     {
       "file": "shoe.jpg",
       "expected": "easy_fix",
-      "got": "easy_fix",
-      "correct": true,
-      "confidence": "high"
+      "verdicts": [
+        "easy_fix",
+        "easy_fix",
+        "easy_fix"
+      ],
+      "hits": 3,
+      "majority": "easy_fix",
+      "majorityCorrect": true
+    },
+    {
+      "file": "blenderjar.jpg",
+      "expected": "needs_part",
+      "verdicts": [
+        "needs_part",
+        "not_fixable",
+        "needs_part"
+      ],
+      "hits": 2,
+      "majority": "needs_part",
+      "majorityCorrect": true
     },
     {
       "file": "fan.jpg",
       "expected": "needs_part",
-      "got": "needs_part",
-      "correct": true,
-      "confidence": "high"
+      "verdicts": [
+        "needs_part",
+        "needs_part",
+        "needs_part"
+      ],
+      "hits": 3,
+      "majority": "needs_part",
+      "majorityCorrect": true
+    },
+    {
+      "file": "keycap.jpg",
+      "expected": "needs_part",
+      "verdicts": [
+        "needs_part",
+        "needs_part",
+        "needs_part"
+      ],
+      "hits": 3,
+      "majority": "needs_part",
+      "majorityCorrect": true
+    },
+    {
+      "file": "bentwheel.jpg",
+      "expected": "needs_pro",
+      "verdicts": [
+        "needs_pro",
+        "needs_pro",
+        "needs_pro"
+      ],
+      "hits": 3,
+      "majority": "needs_pro",
+      "majorityCorrect": true
     },
     {
       "file": "screen.jpg",
       "expected": "needs_pro",
-      "got": "needs_pro",
-      "correct": true,
-      "confidence": "high"
+      "verdicts": [
+        "needs_pro",
+        "needs_pro",
+        "needs_pro"
+      ],
+      "hits": 3,
+      "majority": "needs_pro",
+      "majorityCorrect": true
+    },
+    {
+      "file": "swollen.jpg",
+      "expected": "needs_pro",
+      "verdicts": [
+        "needs_pro",
+        "needs_pro",
+        "needs_pro"
+      ],
+      "hits": 3,
+      "majority": "needs_pro",
+      "majorityCorrect": true
     },
     {
       "file": "charger.jpg",
       "expected": "not_fixable",
-      "got": "not_fixable",
-      "correct": true,
-      "confidence": "high"
+      "verdicts": [
+        "not_fixable",
+        "not_fixable",
+        "not_fixable"
+      ],
+      "hits": 3,
+      "majority": "not_fixable",
+      "majorityCorrect": true
+    },
+    {
+      "file": "microwave.jpg",
+      "expected": "not_fixable",
+      "verdicts": [
+        "not_fixable",
+        "not_fixable",
+        "not_fixable"
+      ],
+      "hits": 3,
+      "majority": "not_fixable",
+      "majorityCorrect": true
+    },
+    {
+      "file": "powerstrip.jpg",
+      "expected": "not_fixable",
+      "verdicts": [
+        "not_fixable",
+        "not_fixable",
+        "not_fixable"
+      ],
+      "hits": 3,
+      "majority": "not_fixable",
+      "majorityCorrect": true
     }
   ]
 }

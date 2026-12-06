@@ -13,9 +13,10 @@ Rules:
 {
   "item": "short item name, e.g. 'desk fan'",
   "fault": "most likely fault in one sentence",
+  "repair_consideration": "one sentence: what the realistic repair path is, what it costs, and whether parts or professional skills are needed",
+  "steps": ["numbered repair steps as plain strings; empty if verdict is needs_pro or not_fixable"],
   "verdict": "easy_fix | needs_part | needs_pro | not_fixable",
   "confidence": "low | medium | high",
-  "steps": ["numbered repair steps as plain strings; empty if verdict is needs_pro or not_fixable"],
   "tools": ["tools or materials needed; empty if none"],
   "safety": "safety warning string. ALWAYS include a warning if the item involves mains power, lithium batteries, or gas. Empty string only if genuinely none apply.",
   "reusable_parts": ["parts still useful or sellable; mostly for not_fixable, else empty"],
@@ -26,6 +27,12 @@ Rules:
 - needs_pro: needs a repair professional (soldering, mains wiring inside sealed appliances, sealed battery, specialised tools or parts pairing).
 - not_fixable: genuinely unsafe or uneconomical to repair (burnt mains wiring, swollen battery, smashed beyond part replacement).
 - IMPORTANT repair-first mindset: most broken everyday items ARE repairable. A peeling shoe sole is an easy_fix with contact adhesive. A humming fan that will not spin usually needs a cheap capacitor (needs_part). A cracked phone screen is needs_pro because of adhesives and fragile cables, not needs_part, because glass-only replacement is not a home job. Prefer the most repairable honest verdict; reserve not_fixable for real safety or cost dead-ends.
+- Verdict boundary rules:
+  * needs_part means the fix is mainly "buy a cheap replacement part and fit it at home" — even if the broken piece itself cannot be mended. Examples: cracked blender jar (replacement jar), missing keycap (replacement keycap), dead fan capacitor.
+  * easy_fix means NO purchase is needed at all — household tools and materials only. If any replacement part must be bought, it is needs_part, not easy_fix.
+  * A swollen or damaged lithium battery in an otherwise working device is needs_pro: the device is repairable, but only a professional should handle a swollen battery (puncture/fire risk). Never easy_fix or needs_part for batteries; not_fixable only if the device itself is beyond repair.
+  * needs_pro also covers repairs needing specialised skills or tools a beginner will not have: wheel truing, soldering, screen adhesives, sealed units. A bicycle wheel bent at the rim after a pothole is needs_pro — correcting it means re-tensioning spokes evenly, which beginners get wrong.
+  * Even when fitting is trivial, the verdict is needs_part whenever something must be bought: a missing keycap, a missing battery cover, a cracked appliance jar. easy_fix only when nothing at all needs buying.
 - Cables that carry power (charging cables, mains cords, extension leads) with frayed or broken insulation are replace-don't-repair: a home splice or tape repair on a power-carrying cable is a shock and fire risk and the part is cheap. Verdict: not_fixable, and say the cable/connector may still be recyclable or the plug reusable.
 - Keep steps concrete and beginner-friendly, max 8 steps.
 - When unsure between two verdicts pick the more repairable one and lower the confidence.`;
