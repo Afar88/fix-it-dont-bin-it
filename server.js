@@ -14,7 +14,7 @@ const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 8 *
 app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(__dirname, "public"), { maxAge: "1h", index: "index.html" }));
 
-seedDemoRepairers();
+await seedDemoRepairers();
 
 app.post("/api/diagnose", upload.single("photo"), async (req, res) => {
   try {
@@ -23,15 +23,25 @@ app.post("/api/diagnose", upload.single("photo"), async (req, res) => {
     }
     const apiKey = process.env.OTARI_API_KEY;
     if (!apiKey) return res.status(500).json({ error: "AI key not configured on the server" });
-    const result = await diagnoseImage(req.file.buffer, req.file.mimetype, req.body.problem || "", apiKey);
+    const timeout = new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error("timeout"), { code: "TIMEOUT" })), 75000));
+    const result = await Promise.race([
+      diagnoseImage(req.file.buffer, req.file.mimetype, req.body.problem || "", apiKey),
+      timeout,
+    ]);
     if (result.refused) {
       return res.json({ refused: true, reason: result.reason });
     }
-    recordEvent("diagnosis", result.diagnosis.verdict, result.diagnosis.item, 0);
+    await recordEvent("diagnosis", result.diagnosis.verdict, result.diagnosis.item, 0);
     const w = weightFor(result.diagnosis.item);
     res.json({ refused: false, diagnosis: result.diagnosis, weightKg: w.kg });
   } catch (err) {
     console.error("diagnose error:", err.message);
+    if (err.code === "TIMEOUT" || err.name === "TimeoutError" || /timed? ?out/i.test(err.message)) {
+      return res.status(504).json({ error: "The AI is taking too long right now. Wait a moment and try again." });
+    }
+    if (/validation|no readable JSON/i.test(err.message)) {
+      return res.status(502).json({ error: "The AI gave a confusing answer. Please try again — rephrasing what's wrong usually helps." });
+    }
     res.status(502).json({ error: "The diagnosis service had a problem. Please try again." });
   }
 });
@@ -52,14 +62,15 @@ app.get("/api/repairers", async (req, res) => {
     let osm = { list: [], cached: false };
     let overpassSlow = false;
     try {
-      osm = await fetchOsmRepairers(lat, lon);
+      const cap = new Promise((_, rej) => setTimeout(() => rej(new Error("overpass overall timeout")), 45000));
+      osm = await Promise.race([fetchOsmRepairers(lat, lon), cap]);
     } catch (e) {
       console.error("overpass:", e.message);
       const snap = snapshotRepairers(lat, lon);
       if (snap.length) osm = { list: snap, cached: true, snapshot: true };
       else overpassSlow = true;
     }
-    const merged = mergeRepairers(osm.list, listSelfRepairers(), lat, lon);
+    const merged = mergeRepairers(osm.list, await listSelfRepairers(), lat, lon);
     res.json({ repairers: merged, overpassSlow, snapshot: !!osm.snapshot, placeLabel, lat, lon });
   } catch (err) {
     console.error("repairers error:", err.message);
@@ -67,7 +78,7 @@ app.get("/api/repairers", async (req, res) => {
   }
 });
 
-app.post("/api/repairers", (req, res) => {
+app.post("/api/repairers", async (req, res) => {
   const { name, skills, area, whatsapp, phone, lat, lon } = req.body || {};
   if (!name || !skills || !area || typeof lat !== "number" || typeof lon !== "number") {
     return res.status(400).json({ error: "name, skills, area and a location pin are required" });
@@ -75,22 +86,31 @@ app.post("/api/repairers", (req, res) => {
   if (Math.abs(lat) > 90 || Math.abs(lon) > 180) {
     return res.status(400).json({ error: "location looks wrong" });
   }
-  const id = addRepairer({
+  const id = await addRepairer({
     name: String(name).slice(0, 120), skills: String(skills).slice(0, 200), area: String(area).slice(0, 160),
     whatsapp: String(whatsapp || "").slice(0, 30), phone: String(phone || "").slice(0, 30), lat, lon,
   });
   res.json({ ok: true, id });
 });
 
-app.post("/api/fixed", (req, res) => {
+app.post("/api/fixed", async (req, res) => {
   const item = String(req.body?.item || "other").slice(0, 120);
   const w = weightFor(item);
-  recordEvent("fixed", null, item, w.kg);
+  await recordEvent("fixed", null, item, w.kg);
   res.json({ ok: true, kg: w.kg });
 });
 
-app.get("/api/impact", (_req, res) => {
-  res.json(impactStats());
+app.get("/api/impact", async (_req, res) => {
+  res.json(await impactStats());
+});
+
+// JSON error handler — keeps API errors machine-readable instead of HTML pages
+app.use((err, _req, res, _next) => {
+  if (err?.code === "LIMIT_FILE_SIZE") {
+    return res.status(413).json({ error: "That photo is too large. Try one under 8 MB." });
+  }
+  console.error("unhandled error:", err?.message);
+  res.status(500).json({ error: "Something went wrong on our side. Please try again." });
 });
 
 const port = process.env.PORT || 3000;

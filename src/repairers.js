@@ -113,7 +113,7 @@ async function overpassPost(query, timeoutMs) {
 
 export async function fetchOsmRepairers(lat, lon) {
   const key = `${lat.toFixed(1)},${lon.toFixed(1)}`;
-  const cached = cacheGet(key, CACHE_TTL);
+  const cached = await cacheGet(key, CACHE_TTL);
   if (cached) return { list: cached, cached: true };
   const data = await overpassPost(buildQuery(lat, lon), 25000);
   const list = (data.elements || []).map((el) => {
@@ -129,7 +129,7 @@ export async function fetchOsmRepairers(lat, lon) {
       source: "osm",
     };
   }).filter((r) => typeof r.lat === "number" && typeof r.lon === "number");
-  cacheSet(key, list);
+  await cacheSet(key, list);
   return { list, cached: false };
 }
 

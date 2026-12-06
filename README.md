@@ -51,6 +51,18 @@ npm run eval      # verdict-accuracy eval over the labelled photo set
 
 Any OpenAI-compatible vision endpoint works: set `OTARI_ROUTER` and `VISION_MODEL` to change them.
 
+### Environment variables
+
+| Variable | Required | What it does |
+|---|---|---|
+| `OTARI_API_KEY` | yes (production) | key for the vision AI router — server-side only, never in the browser |
+| `TURSO_DATABASE_URL` | no | hosted libSQL/Turso database URL for persistent impact counts and repairer listings |
+| `TURSO_AUTH_TOKEN` | with the above | auth token for the Turso database |
+| `DATA_DIR` | no | where the local SQLite file lives when Turso is not configured |
+| `OTARI_ROUTER` / `VISION_MODEL` | no | override the AI endpoint/model |
+
+Without `TURSO_DATABASE_URL` the app falls back to a local SQLite file — fine for development, but it resets when the host restarts. To persist on Render: create a free [Turso](https://turso.tech) database (`turso db create fixit`, then `turso db show`/`tokens create` for the URL and token) and set both variables in the Render dashboard.
+
 ## What's next
 
 - Verified repairer profiles and reviews, so trust grows with the community.
@@ -60,6 +72,8 @@ Any OpenAI-compatible vision endpoint works: set `OTARI_ROUTER` and `VISION_MODE
 
 ## Changelog
 
+- 2026-12-06 — Persistent storage: impact counts and community repairer listings move to hosted libSQL (Turso) when `TURSO_DATABASE_URL` is set, with automatic local-SQLite fallback; also dropped the native `better-sqlite3` dependency.
+- 2026-12-06 — Robustness: hard timeouts on the diagnose and repairers endpoints plus JSON error responses everywhere (incl. oversized photos), so the retry button always gets a useful message.
 - 2026-12-06 — Diagnosis prompt: power-carrying cables with frayed insulation are replace-don't-repair; verdict accuracy on the labelled eval set improved to 4/4 (100%).
 
 ---
