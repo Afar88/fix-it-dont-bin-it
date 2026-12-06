@@ -3,104 +3,224 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Fix It, Don't Bin It</title>
+<title>Fix It, Don't Bin It — AI repair bench</title>
 <meta name="description" content="Snap a broken item, get a repair plan, find a nearby repairer, keep it out of the dump.">
+<meta name="theme-color" content="#2b211a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,800;1,9..144,700;1,9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23b4532a'/><path d='M66 18a18 18 0 0 0-17 24L20 71a8 8 0 0 0 11 11l29-29a18 18 0 0 0 24-17l-11 11-10-2-2-10z' fill='%23fbf6ee'/></svg>">
 </head>
 <body>
-<header>
-  <h1>🔧 Fix It, Don't Bin It</h1>
-  <p id="tagline">Snap it. Fix it. Save it from the dump.</p>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- shared SVG symbols -->
+<svg width="0" height="0" class="sr-only" aria-hidden="true" focusable="false">
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a4 4 0 0 0 5 5L21 13a6 6 0 0 1-7.6 1.6l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9A6 6 0 0 1 12 3.4l1.7 1.3-1 3.3 2 2 3.3-1"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" d="M12 3 2 20.5h20L12 3z"/><path stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 10v4.5M12 17.6v.1"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-retry" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#" aria-label="Fix It, Don't Bin It — home">
+      <span class="brand-mark" aria-hidden="true"><svg><use href="#i-wrench"/></svg></span>
+      <span class="brand-text">Fix It, <em>Don't Bin It</em></span>
+    </a>
+    <nav class="tabs" aria-label="Sections">
+      <button data-tab="fix" class="active" aria-current="page"><span class="ico" aria-hidden="true"><svg><use href="#i-wrench"/></svg></span><span>Fix</span></button>
+      <button data-tab="repairers"><span class="ico" aria-hidden="true"><svg><use href="#i-pin"/></svg></span><span>Repairers</span></button>
+      <button data-tab="impact"><span class="ico" aria-hidden="true"><svg><use href="#i-globe"/></svg></span><span>Impact</span></button>
+    </nav>
+  </div>
 </header>
-<main>
+
+<main id="main">
   <!-- ============ FIX TAB ============ -->
-  <section id="tab-fix">
-    <div id="fix-home">
-      <div class="card">
-        <button class="big-btn" id="snap-btn">📷 Snap a broken item</button>
-        <input type="file" id="photo-input" accept="image/*" capture="environment" class="hidden">
-        <img id="preview" class="preview-img hidden" alt="Your broken item">
-        <label for="problem">What's wrong? <span class="muted small">(optional but helps)</span></label>
-        <textarea id="problem" placeholder="e.g. it stopped turning on after it fell"></textarea>
-        <div style="margin-top:12px">
-          <button class="big-btn" id="diagnose-btn" disabled>Diagnose it</button>
+  <section id="tab-fix" aria-label="Diagnose a broken item">
+    <div class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span> AI repair bench · free · works anywhere</p>
+        <h1 id="tagline">Broken? <span class="hl">Don't bin it.</span> Find out how to fix it in a minute.</h1>
+        <p class="lede">Snap a photo of anything broken. Get an honest verdict, step-by-step repair instructions with safety checks, and repairers near you.</p>
+        <div class="impact-strip" id="hero-impact" aria-label="Community impact so far">
+          <div class="strip-stat"><span class="num" id="hs-diag">–</span><span class="lbl">items diagnosed</span></div>
+          <div class="strip-stat"><span class="num" id="hs-fixed">–</span><span class="lbl">marked fixed</span></div>
+          <div class="strip-stat"><span class="num" id="hs-kg">–</span><span class="lbl">kg kept out of the dump</span></div>
         </div>
       </div>
-      <div class="card">
-        <strong>Try a sample</strong>
-        <p class="muted small">No broken item nearby? Test with one of these:</p>
-        <div class="samples" id="samples"></div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 320 260" class="bench-svg">
+          <defs>
+            <pattern id="peg" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="2.2" class="peg-hole"/></pattern>
+          </defs>
+          <rect x="10" y="8" width="300" height="190" rx="18" class="pegboard"/>
+          <rect x="10" y="8" width="300" height="190" rx="18" fill="url(#peg)"/>
+          <!-- hanging tools -->
+          <g class="tool tool-a"><path d="M70 40v80" class="t-stroke"/><rect x="58" y="112" width="24" height="56" rx="8" class="t-handle"/></g>
+          <g class="tool tool-b"><path d="M138 38c-14 0-22 10-22 22 0 9 5 16 13 20l-3 84a9 9 0 0 0 18 0l-3-84c8-4 13-11 13-20 0-12-8-22-22-22h6l-2 14h-8l-2-14z" class="t-metal"/></g>
+          <g class="tool tool-c"><circle cx="210" cy="70" r="26" class="t-tape"/><circle cx="210" cy="70" r="9" class="t-tape-in"/><path d="M236 70h28v10h-28" class="t-tape-end"/></g>
+          <g class="tool tool-d"><path d="M262 108l18 60M282 108l-18 60" class="t-pliers"/><circle cx="272" cy="136" r="5" class="t-pin"/></g>
+          <!-- bench -->
+          <rect x="0" y="198" width="320" height="22" rx="6" class="bench-top"/>
+          <rect x="22" y="220" width="16" height="38" class="bench-leg"/><rect x="282" y="220" width="16" height="38" class="bench-leg"/>
+          <!-- fixed item with heart patch -->
+          <g class="mended">
+            <rect x="120" y="150" width="84" height="48" rx="10" class="radio"/>
+            <circle cx="142" cy="174" r="12" class="radio-spk"/>
+            <rect x="162" y="164" width="30" height="6" rx="3" class="radio-dial"/>
+            <rect x="162" y="176" width="20" height="6" rx="3" class="radio-dial"/>
+            <path d="M146 150l14-26M178 150l-6-20" class="radio-ant"/>
+            <path d="M190 154c4-8 16-4 12 4l-8 9-8-9" class="heart"/>
+          </g>
+        </svg>
       </div>
     </div>
 
-    <div id="fix-loading" class="hidden">
-      <div class="spinner"></div>
-      <p class="center muted">Our AI is looking at your item…<br><span class="small">this can take up to a minute on slow connections</span></p>
-    </div>
+    <div class="workbench">
+      <!-- left: photo + problem -->
+      <div class="panel bench-panel" id="fix-home">
+        <div class="panel-head">
+          <span class="step-pill">1</span>
+          <h2>Show us what's broken</h2>
+        </div>
+        <button type="button" class="dropzone" id="snap-btn" aria-describedby="drop-hint">
+          <img id="preview" class="preview-img hidden" alt="Your broken item">
+          <span class="dz-empty">
+            <span class="dz-icon" aria-hidden="true"><svg><use href="#i-camera"/></svg></span>
+            <span class="dz-title">Snap or upload a photo</span>
+            <span class="dz-hint" id="drop-hint">Tap to use your camera, or drop an image here</span>
+          </span>
+          <span class="dz-change">Change photo</span>
+        </button>
+        <input type="file" id="photo-input" accept="image/*" capture="environment" class="hidden">
 
-    <div id="fix-result" class="hidden"></div>
+        <label for="problem">What's wrong? <span class="muted small">(optional but helps)</span></label>
+        <textarea id="problem" placeholder="e.g. it stopped turning on after it fell"></textarea>
+        <button class="big-btn" id="diagnose-btn" disabled>
+          <svg aria-hidden="true"><use href="#i-wrench"/></svg> Diagnose it
+        </button>
+        <p class="hint-disabled small muted" id="diag-hint">Add a photo or pick a sample to start.</p>
+
+        <div class="samples-wrap">
+          <div class="samples-head">
+            <strong>No broken item handy?</strong>
+            <span class="muted small">Try a sample</span>
+          </div>
+          <div class="samples" id="samples"></div>
+        </div>
+      </div>
+
+      <!-- right: result -->
+      <div class="panel result-panel" id="result-panel" aria-live="polite">
+        <div id="fix-empty" class="empty-state">
+          <div class="panel-head">
+            <span class="step-pill">2</span>
+            <h2>Your repair plan appears here</h2>
+          </div>
+          <p class="muted">We'll tell you honestly which of these it is, then what to do next.</p>
+          <ul class="legend">
+            <li><span class="badge easy_fix"><span class="b-dot"></span>Easy fix</span><span class="small muted">A careful beginner can do it at home, under an hour.</span></li>
+            <li><span class="badge needs_part"><span class="b-dot"></span>Needs a part</span><span class="small muted">One cheap spare part and you're back in business.</span></li>
+            <li><span class="badge needs_pro"><span class="b-dot"></span>Needs a pro</span><span class="small muted">Best done by a repairer. We'll find one near you.</span></li>
+            <li><span class="badge not_fixable"><span class="b-dot"></span>Not fixable</span><span class="small muted">What's still useful, and how to dispose of the rest safely.</span></li>
+          </ul>
+        </div>
+
+        <div id="fix-loading" class="hidden loading-state" role="status">
+          <div class="scan-frame">
+            <img id="loading-photo" alt="Your item being analysed">
+            <span class="scan-line" aria-hidden="true"></span>
+            <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span>
+            <span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
+          </div>
+          <p class="loading-msg" id="loading-msg">Looking closely at your item…</p>
+          <div class="progress" aria-hidden="true"><span></span></div>
+          <p class="center muted small">This can take up to a minute on slow connections.</p>
+        </div>
+
+        <div id="fix-result" class="hidden"></div>
+      </div>
+    </div>
   </section>
 
   <!-- ============ REPAIRERS TAB ============ -->
-  <section id="tab-repairers" class="hidden">
-    <div class="card">
-      <strong>Find repairers near you</strong>
-      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-        <button class="big-btn" id="geo-btn" style="flex:1;min-width:150px">📍 Use my location</button>
-      </div>
-      <label for="city">or type a city</label>
-      <div style="display:flex;gap:8px">
-        <input type="text" id="city" placeholder="e.g. Lagos or Auchi" style="flex:1">
-        <button class="big-btn secondary" id="city-btn" style="width:auto;padding:0 20px">Go</button>
-      </div>
+  <section id="tab-repairers" class="hidden" aria-label="Repairers near you">
+    <div class="section-head">
+      <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Local fixers</p>
+      <h1>Find a repairer near you</h1>
+      <p class="lede">Real repair shops from OpenStreetMap plus community listings, within 10 km, sorted by distance.</p>
     </div>
-    <div id="repairer-status"></div>
-    <div id="repairer-list"></div>
-    <div class="card">
-      <strong>Add a repairer</strong>
-      <p class="muted small">Know a local fixer? List them here so neighbours can find them.</p>
-      <label for="r-name">Name</label>
-      <input type="text" id="r-name" placeholder="e.g. Emeka Phone Clinic">
-      <label for="r-skills">What they fix</label>
-      <input type="text" id="r-skills" placeholder="e.g. phones, screens, charging ports">
-      <label for="r-area">Area</label>
-      <input type="text" id="r-area" placeholder="e.g. Ikeja, Lagos">
-      <label for="r-whatsapp">WhatsApp number <span class="muted small">(with country code)</span></label>
-      <input type="tel" id="r-whatsapp" placeholder="+234…">
-      <label for="r-pin">Location pin</label>
-      <div style="display:flex;gap:8px">
-        <input type="text" id="r-pin" placeholder="lat, lon — or use the button" style="flex:1">
-        <button class="big-btn secondary" id="r-pin-btn" style="width:auto;padding:0 14px">📍 Mine</button>
+    <div class="rep-layout">
+      <aside class="rep-side">
+        <div class="panel">
+          <button class="big-btn" id="geo-btn"><svg aria-hidden="true"><use href="#i-pin"/></svg> Use my location</button>
+          <div class="or"><span>or type a city</span></div>
+          <label for="city" class="sr-only">City</label>
+          <div class="inline-field">
+            <input type="text" id="city" placeholder="e.g. Lagos, Nairobi or London" autocomplete="address-level2">
+            <button class="big-btn secondary" id="city-btn" aria-label="Search this city">Go</button>
+          </div>
+        </div>
+        <details class="panel add-panel">
+          <summary><strong>Add a repairer</strong><span class="muted small">Know a local fixer? List them so neighbours can find them.</span></summary>
+          <label for="r-name">Name</label>
+          <input type="text" id="r-name" placeholder="e.g. Emeka Phone Clinic">
+          <label for="r-skills">What they fix</label>
+          <input type="text" id="r-skills" placeholder="e.g. phones, screens, charging ports">
+          <label for="r-area">Area</label>
+          <input type="text" id="r-area" placeholder="e.g. Ikeja, Lagos">
+          <label for="r-whatsapp">WhatsApp number <span class="muted small">(with country code)</span></label>
+          <input type="tel" id="r-whatsapp" placeholder="+234…">
+          <label for="r-pin">Location pin</label>
+          <div class="inline-field">
+            <input type="text" id="r-pin" placeholder="lat, lon — or use the button">
+            <button class="big-btn secondary" id="r-pin-btn" aria-label="Use my current location as the pin"><svg aria-hidden="true"><use href="#i-pin"/></svg> Mine</button>
+          </div>
+          <button class="big-btn" id="r-submit">List this repairer</button>
+          <p id="r-msg" class="small" role="status"></p>
+        </details>
+      </aside>
+      <div class="rep-main">
+        <div id="repairer-status" role="status"></div>
+        <div id="repairer-list" class="repairer-grid"></div>
+        <div id="repairer-empty" class="empty-state soft">
+          <span class="dz-icon" aria-hidden="true"><svg><use href="#i-pin"/></svg></span>
+          <p><strong>Where are you?</strong></p>
+          <p class="muted small">Share your location or type a city to see repair shops, tailors, cobblers and electronics fixers nearby.</p>
+        </div>
       </div>
-      <div style="margin-top:12px"><button class="big-btn" id="r-submit">List this repairer</button></div>
-      <p id="r-msg" class="small" style="margin-top:8px"></p>
     </div>
   </section>
 
   <!-- ============ IMPACT TAB ============ -->
-  <section id="tab-impact" class="hidden">
-    <div class="card">
-      <strong>Impact so far</strong>
-      <p class="muted small">Live counts from everyone using this app.</p>
-      <div class="stat-grid" id="impact-grid"></div>
+  <section id="tab-impact" class="hidden" aria-label="Impact">
+    <div class="section-head">
+      <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Live counts from everyone using the app</p>
+      <h1>Every repair is one less thing in the dump</h1>
     </div>
-    <div class="card">
-      <strong>Why it matters</strong>
-      <p class="small" style="margin-top:6px">
+    <div class="stat-grid" id="impact-grid"></div>
+    <div class="panel why">
+      <h2>Why it matters</h2>
+      <p>
         E-waste is the fastest-growing waste stream in the world. Most "broken" items need one cheap part
         or ten minutes of careful work. Every repair keeps materials in use, avoids new manufacturing,
         and keeps toxic batteries and electronics out of the soil.
       </p>
+      <p class="muted small">Map data © OpenStreetMap contributors, ODbL.</p>
     </div>
   </section>
 </main>
 
-<nav class="tabs">
-  <button data-tab="fix" class="active"><span class="ico">🛠️</span>Fix</button>
-  <button data-tab="repairers"><span class="ico">📍</span>Repairers</button>
-  <button data-tab="impact"><span class="ico">🌍</span>Impact</button>
-</nav>
+<footer class="site-foot">
+  <p>Made for repair culture everywhere · <span class="muted">Built for Arbiter Hacks V1 — Rethinking Waste</span></p>
+</footer>
 
 <script src="app.js"></script>
 </body>

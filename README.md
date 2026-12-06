@@ -3,10 +3,10 @@
 ## How to test in 2 minutes
 
 1. Open the live app: **https://fix-it-dont-bin-it.onrender.com** *(free tier — give it 30–60 s to wake on the first visit)*
-2. On the **Fix** tab, scroll to **Try a sample** and tap one of the four photos (frayed charger, dead fan, detached shoe sole, cracked phone screen) — no broken item of your own needed.
-3. Tap **Diagnose it** and read the AI verdict: fault, fixability badge, repair steps, tools, and the safety warning.
-4. Tap **📍 Repairers** in the bottom bar, type **Lagos**, **Abuja** or **London** and tap **Go** — real repair shops from OpenStreetMap plus community listings, sorted by distance, with Call / WhatsApp / Directions buttons.
-5. Back on a diagnosis, tap **🎉 I fixed it!** then open the **🌍 Impact** tab — your fix just moved the global counters.
+2. On the **Fix** tab, under **No broken item handy? Try a sample**, tap one of the four photos (frayed charger, dead fan, detached shoe sole, cracked phone screen) — no broken item of your own needed.
+3. Tap **Diagnose it** and read the AI verdict: colour-coded verdict card, likely fault, confidence, tick-off repair steps, tools, and the safety warning. Your photo stays on screen next to the result; if anything fails, tap **Try again**.
+4. Tap **Repairers** (bottom bar on phones, top bar on desktop), type **Lagos**, **Abuja** or **London** and tap **Go** — real repair shops from OpenStreetMap plus community listings, sorted by distance, with Call / WhatsApp / Directions buttons.
+5. Back on a diagnosis, tap **🎉 I fixed it!** then open the **Impact** tab — your fix just moved the global counters.
 
 ## What it does
 
@@ -20,7 +20,7 @@ Fix It, Don't Bin It stops broken items becoming waste. Snap a photo of a broken
 
 ## How it's built
 
-- **Frontend**: dependency-free HTML/CSS/JS single-page app, phone-first, large tap targets, light and dark mode, bottom tab bar (Fix / Repairers / Impact). Photos are downscaled in the browser before upload so it works on slow connections.
+- **Frontend**: dependency-free HTML/CSS/JS single-page app with a warm workshop look (Fraunces + DM Sans, CSS/SVG pegboard illustration, no external images). Phone-first with a bottom tab bar, and a two-column workbench on desktop (photo and problem on the left, repair plan on the right). Light and dark mode, large tap targets, visible focus rings, labelled buttons. Photos are downscaled in the browser before upload so it works on slow connections.
 - **Backend**: Node.js + Express. SQLite (better-sqlite3) stores community repairer listings, the impact counters, and the Overpass cache.
 - **AI**: a vision-capable chat model (`alibaba/qwen3-vl-30b-a3b-instruct` by default) behind an OpenAI-compatible router. The API key is a server-side env var and never reaches the browser. The model is asked for strict JSON; the server validates every field before trusting it, and the prompt refuses politely when the photo is not a broken item.
 - **Repairers**: the free Overpass API (no key) querying OpenStreetMap for `shop=mobile_phone|electronics|computer|shoe_repair|bicycle`, `craft=electronics_repair|shoemaker|tailor` and `repair=*` within 10 km, cached for 6 hours with graceful fallback across multiple Overpass mirrors. City search runs in the browser (Photon, then Nominatim). When the public Overpass mirrors turn away the server's datacenter IP, the app queries OpenStreetMap straight from the user's phone and merges those shops with the community listings, so real repair shops still show. If every Overpass mirror is down, the server falls back to a saved OpenStreetMap snapshot (`data/osm-snapshot.json`, built from Geofabrik extracts dated 2026-12-05 by `scripts/build-osm-snapshot.py`) covering Lagos, Abuja, Port Harcourt, Benin City, Nairobi, London and New York; those shops are tagged "OpenStreetMap (saved copy)". Map data © OpenStreetMap contributors, ODbL. Self-listed repairers are stored in SQLite and clearly marked, as are the seeded "Demo" listings.
@@ -72,6 +72,7 @@ Without `TURSO_DATABASE_URL` the app falls back to a local SQLite file — fine 
 
 ## Changelog
 
+- **2026-12-06 — Frontend redesign**: new workshop-style visual design and hero with a live impact strip; two-column desktop layout; uploaded photo stays visible during and after diagnosis; scanning loading state; colour-coded verdict cards, tick-off steps and a hazard-striped safety box; **Try again** on errors and **Diagnose another item** after results; repairers as tidy cards with distance; drag-and-drop upload; accessibility pass (contrast, focus states, alt text, aria labels). Frontend only: API calls and data contracts unchanged.
 - 2026-12-06 — Persistent storage: impact counts and community repairer listings move to hosted libSQL (Turso) when `TURSO_DATABASE_URL` is set, with automatic local-SQLite fallback; also dropped the native `better-sqlite3` dependency.
 - 2026-12-06 — Robustness: hard timeouts on the diagnose and repairers endpoints plus JSON error responses everywhere (incl. oversized photos), so the retry button always gets a useful message.
 - 2026-12-06 — Diagnosis prompt: power-carrying cables with frayed insulation are replace-don't-repair; verdict accuracy on the labelled eval set improved to 4/4 (100%).
