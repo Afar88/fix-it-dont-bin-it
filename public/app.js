@@ -385,7 +385,7 @@ function renderRepairers(data) {
   $("repairer-list").innerHTML = repairers.map((r) => {
     const phone = (r.phone || "").replace(/[^+\d]/g, "");
     const wa = (r.whatsapp || r.phone || "").replace(/[^+\d]/g, "").replace(/^\+/, "");
-    const srcTag = r.source === "osm" ? "OpenStreetMap" : r.source === "demo" ? "Demo listing" : "Community listing";
+    const srcTag = r.source === "osm" ? (r.snapshot ? "OpenStreetMap (saved copy)" : "OpenStreetMap") : r.source === "demo" ? "Demo listing" : "Community listing";
     return `<div class="repairer">
       <h3>${esc(r.name)}</h3>
       <p class="meta">${esc(r.skills)}${r.area ? " · " + esc(r.area) : ""} · ${r.distanceKm} km · <span class="src-tag">${srcTag}</span></p>

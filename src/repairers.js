@@ -1,4 +1,18 @@
 import { cacheGet, cacheSet } from "./db.js";
+import { readFileSync, existsSync } from "node:fs";
+
+// Offline backup: OpenStreetMap repair shops for key cities, built from a Geofabrik
+// extract (scripts/build-osm-snapshot.py). Used when every Overpass mirror is down.
+const SNAPSHOT_PATH = new URL("../data/osm-snapshot.json", import.meta.url);
+let SNAPSHOT = [];
+try {
+  if (existsSync(SNAPSHOT_PATH)) SNAPSHOT = JSON.parse(readFileSync(SNAPSHOT_PATH, "utf8")).repairers || [];
+} catch { SNAPSHOT = []; }
+
+export function snapshotRepairers(lat, lon, radiusKm = 10.5) {
+  return SNAPSHOT.filter((r) => haversineKm(lat, lon, r.lat, r.lon) <= radiusKm)
+    .map((r) => ({ ...r, snapshot: true }));
+}
 
 const OVERPASS_ENDPOINTS = [
   "https://overpass-api.de/api/interpreter",

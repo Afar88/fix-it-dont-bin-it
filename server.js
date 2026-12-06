@@ -3,7 +3,7 @@ import multer from "multer";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { diagnoseImage } from "./src/diagnose.js";
-import { fetchOsmRepairers, mergeRepairers, geocodeCity } from "./src/repairers.js";
+import { fetchOsmRepairers, mergeRepairers, geocodeCity, snapshotRepairers } from "./src/repairers.js";
 import { addRepairer, listSelfRepairers, seedDemoRepairers, recordEvent, impactStats } from "./src/db.js";
 import { weightFor } from "./src/weights.js";
 
@@ -54,11 +54,13 @@ app.get("/api/repairers", async (req, res) => {
     try {
       osm = await fetchOsmRepairers(lat, lon);
     } catch (e) {
-      overpassSlow = true;
       console.error("overpass:", e.message);
+      const snap = snapshotRepairers(lat, lon);
+      if (snap.length) osm = { list: snap, cached: true, snapshot: true };
+      else overpassSlow = true;
     }
     const merged = mergeRepairers(osm.list, listSelfRepairers(), lat, lon);
-    res.json({ repairers: merged, overpassSlow, placeLabel, lat, lon });
+    res.json({ repairers: merged, overpassSlow, snapshot: !!osm.snapshot, placeLabel, lat, lon });
   } catch (err) {
     console.error("repairers error:", err.message);
     res.status(500).json({ error: "could not load repairers" });
