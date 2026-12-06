@@ -1,21 +1,42 @@
 import { cacheGet, cacheSet } from "./db.js";
 import { readFileSync, existsSync } from "node:fs";
 
-// Offline backup: OpenStreetMap repair shops for key cities, built from a Geofabrik
-// extract (scripts/build-osm-snapshot.py). Used when every Overpass mirror is down.
+// Offline backup: real OpenStreetMap repair shops for ~30 cities worldwide, built from
+// Overpass by scripts/build-osm-snapshot.py. Used when live Overpass fails or finds nothing,
+// so real shops show without any shop having to register.
 const SNAPSHOT_PATH = new URL("../data/osm-snapshot.json", import.meta.url);
-let SNAPSHOT = [];
+let SNAPSHOT = { cities: [], repairers: [] };
 try {
-  if (existsSync(SNAPSHOT_PATH)) SNAPSHOT = JSON.parse(readFileSync(SNAPSHOT_PATH, "utf8")).repairers || [];
-} catch { SNAPSHOT = []; }
+  if (existsSync(SNAPSHOT_PATH)) {
+    const raw = JSON.parse(readFileSync(SNAPSHOT_PATH, "utf8"));
+    SNAPSHOT = { cities: raw.cities || [], repairers: raw.repairers || [] };
+  }
+} catch { SNAPSHOT = { cities: [], repairers: [] }; }
 
-export function snapshotRepairers(lat, lon, radiusKm = 10.5) {
-  return SNAPSHOT.filter((r) => haversineKm(lat, lon, r.lat, r.lon) <= radiusKm)
+export const SNAPSHOT_CITY_KM = 50;
+
+// Nearest snapshot city to a point, or null when none is within maxKm.
+export function nearestSnapshotCity(lat, lon, cities = SNAPSHOT.cities, maxKm = SNAPSHOT_CITY_KM) {
+  let best = null;
+  for (const c of cities) {
+    const d = haversineKm(lat, lon, c.lat, c.lon);
+    if (d <= maxKm && (!best || d < best.distanceKm)) best = { ...c, distanceKm: Math.round(d * 10) / 10 };
+  }
+  return best;
+}
+
+// Saved shops for the nearest snapshot city (within 50 km of the searched point).
+export function snapshotRepairers(lat, lon, snapshot = SNAPSHOT) {
+  const city = nearestSnapshotCity(lat, lon, snapshot.cities);
+  if (!city) return { city: null, list: [] };
+  const list = snapshot.repairers.filter((r) => r.city === city.name && r.source !== "demo")
     .map((r) => ({ ...r, snapshot: true }));
+  return { city, list };
 }
 
 const OVERPASS_ENDPOINTS = [
   "https://overpass-api.de/api/interpreter",
+  "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
   "https://lz4.overpass-api.de/api/interpreter",
   "https://z.overpass-api.de/api/interpreter",
   "https://overpass.kumi.systems/api/interpreter",
@@ -133,11 +154,11 @@ export async function fetchOsmRepairers(lat, lon) {
   return { list, cached: false };
 }
 
-export function mergeRepairers(osmList, selfList, lat, lon) {
-  const all = [...selfList, ...osmList];
+export function mergeRepairers(osmList, selfList, lat, lon, maxKm = 10.5) {
+  const all = [...selfList, ...osmList].filter((r) => r.source !== "demo");
   for (const r of all) {
     r.distanceKm = Math.round(haversineKm(lat, lon, r.lat, r.lon) * 10) / 10;
   }
   all.sort((a, b) => a.distanceKm - b.distanceKm);
-  return all.filter((r) => r.distanceKm <= 10.5).slice(0, 40);
+  return all.filter((r) => r.distanceKm <= maxKm).slice(0, 40);
 }

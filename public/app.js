@@ -483,8 +483,11 @@ function mergeLists(selfList, osmList, lat, lon) {
   return all.filter((r) => r.distanceKm <= 10.5).slice(0, 40);
 }
 
+let lastPlace = "";
+
 async function loadRepairers(q) {
   repairersLoadedOnce = true;
+  lastPlace = q.city ? String(q.city) : "";
   $("repairer-empty").classList.add("hidden");
   $("repairer-status").innerHTML = `<div class="notice"><span class="mini-spin" aria-hidden="true"></span>Looking for repairers… the map database can be slow, give it a moment.</div>`;
   $("repairer-list").innerHTML = "";
@@ -499,7 +502,11 @@ async function loadRepairers(q) {
     const params = q.city && !q.lat ? `city=${encodeURIComponent(q.city)}` : `lat=${q.lat}&lon=${q.lon}`;
     const res = await fetch("/api/repairers?" + params);
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "could not load");
+    if (!res.ok) {
+      if (res.status === 404) { renderNoRepairers(lastPlace); return; }
+      throw new Error(data.error || "could not load");
+    }
+    if (!lastPlace) lastPlace = data.placeLabel || `${Number(data.lat).toFixed(4)},${Number(data.lon).toFixed(4)}`;
     if (data.overpassSlow && data.lat != null) {
       // The server's datacenter IP is often turned away by public Overpass mirrors.
       // Ask OpenStreetMap straight from the phone instead and merge the results.
@@ -523,19 +530,43 @@ function prettySkills(s) {
   return String(s || "").split(/[;,]/).map((x) => SKILL_WORDS[x.trim()] || x.trim().replace(/_/g, " ")).filter(Boolean).join(", ");
 }
 
+function renderNoRepairers(place) {
+  const where = String(place || "").trim();
+  const gq = encodeURIComponent(where ? `repair shop near ${where}` : "repair shop near me");
+  const oq = encodeURIComponent(where ? `repair ${where}` : "repair shop");
+  $("repairer-list").innerHTML = "";
+  $("repairer-status").innerHTML = `<div class="empty-state soft">
+      <span class="dz-icon" aria-hidden="true"><svg><use href="#i-pin"/></svg></span>
+      <p><strong>No repair shops mapped here yet</strong></p>
+      <p class="muted small">OpenStreetMap doesn't list any repairers near ${where ? esc(where) : "this spot"} yet. Try these, or add one you know below.</p>
+      <div class="actions" style="justify-content:center;margin-top:10px">
+        <a class="action-btn primary" href="https://www.google.com/maps/search/?api=1&query=${gq}" target="_blank" rel="noopener">🔎 Search repair shops on Google Maps</a>
+        <a class="action-btn" href="https://www.openstreetmap.org/search?query=${oq}" target="_blank" rel="noopener">🗺️ Search OpenStreetMap</a>
+        <button type="button" class="action-btn" id="empty-add-repairer">➕ Add a repairer</button>
+      </div>
+    </div>`;
+  const btn = $("empty-add-repairer");
+  if (btn) btn.addEventListener("click", () => {
+    const d = document.querySelector("details.add-panel");
+    if (d) { d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  });
+}
+
 function renderRepairers(data) {
   const { repairers, overpassSlow } = data;
   if (!repairers.length) {
-    $("repairer-status").innerHTML = `<div class="notice">No repairers found within 10 km yet. Know one? Add them with “Add a repairer”.</div>`;
+    renderNoRepairers(lastPlace);
     return;
   }
+  const radius = data.radiusKm || 10;
+  const where = data.snapshotCity ? ` around ${esc(data.snapshotCity)}` : "";
   $("repairer-status").innerHTML = overpassSlow
     ? `<div class="notice">⚠️ The public map database is slow right now — showing community-listed repairers only.</div>`
-    : `<p class="small muted" style="margin-bottom:10px">${repairers.length} repairer${repairers.length === 1 ? "" : "s"} within 10 km, nearest first.</p>`;
+    : `<p class="small muted" style="margin-bottom:10px">${repairers.length} repairer${repairers.length === 1 ? "" : "s"} within ${radius} km${where}, nearest first.</p>`;
   $("repairer-list").innerHTML = repairers.map((r) => {
     const phone = (r.phone || "").replace(/[^+\d]/g, "");
     const wa = (r.whatsapp || r.phone || "").replace(/[^+\d]/g, "").replace(/^\+/, "");
-    const srcTag = r.source === "osm" ? (r.snapshot ? "OpenStreetMap (saved copy)" : "OpenStreetMap") : r.source === "demo" ? "Demo listing" : "Community listing";
+    const srcTag = r.source === "osm" ? (r.snapshot ? "OpenStreetMap (saved copy)" : "OpenStreetMap") : "Community listing";
     const initial = (String(r.name || "?").trim()[0] || "?").toUpperCase();
     return `<article class="repairer">
       <div class="rep-top">

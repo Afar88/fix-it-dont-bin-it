@@ -426,7 +426,7 @@ textarea:focus, input:focus { outline: none; border-color: var(--rust); box-shad
   display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px;
   background: var(--paper); border: 1px solid var(--line-2); color: var(--ink-2); width: fit-content;
 }
-.repairer .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.repairer .actions, .empty-state .actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .action-btn {
   min-height: 44px; padding: 8px 14px; border-radius: 12px; border: 1.5px solid var(--line-2);
   background: var(--paper); color: var(--ink); font-size: 0.9rem; font-weight: 700;

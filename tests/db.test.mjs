@@ -14,11 +14,17 @@ test("falls back to local sqlite when TURSO_DATABASE_URL is unset", () => {
   assert.equal(db.usingHostedDb, false);
 });
 
-test("seeds demo repairers exactly once", async () => {
-  await db.seedDemoRepairers();
-  await db.seedDemoRepairers();
-  const list = await db.listSelfRepairers();
-  assert.equal(list.filter((r) => r.source === "demo").length, 3);
+test("removes old demo listings and never returns them", async () => {
+  // Simulate a database left over from the old demo-seeding version.
+  const { createClient } = await import("@libsql/client");
+  const raw = createClient({ url: "file:" + process.env.DATA_DIR + "/fixit.db" });
+  await db.listSelfRepairers(); // ensures schema
+  await raw.execute("INSERT INTO repairers (name, skills, area, lat, lon, source) VALUES ('Demo — Old', 'phones', 'Lagos', 6.5, 3.4, 'demo')");
+  assert.equal(typeof db.seedDemoRepairers, "undefined");
+  assert.equal((await db.listSelfRepairers()).filter((r) => r.source === "demo").length, 0);
+  assert.equal(await db.removeDemoRepairers(), 1);
+  const left = await raw.execute("SELECT COUNT(*) c FROM repairers WHERE source = 'demo'");
+  assert.equal(Number(left.rows[0].c), 0);
 });
 
 test("addRepairer stores a self-sourced listing", async () => {

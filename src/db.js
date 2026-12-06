@@ -64,25 +64,15 @@ export async function addRepairer(r) {
 
 export async function listSelfRepairers() {
   await ensureSchema();
-  const rs = await client.execute("SELECT * FROM repairers");
+  const rs = await client.execute("SELECT * FROM repairers WHERE source != 'demo'");
   return rs.rows;
 }
 
-export async function seedDemoRepairers() {
+// Older versions seeded fake "Demo —" listings. Remove them on startup (Turso and SQLite alike).
+export async function removeDemoRepairers() {
   await ensureSchema();
-  const rs = await client.execute("SELECT COUNT(*) c FROM repairers WHERE source = 'demo'");
-  if (Number(rs.rows[0].c) > 0) return;
-  const demo = [
-    { name: "Demo — Emeka Phone Clinic", skills: "phones, screens, charging ports", area: "Ikeja, Lagos", whatsapp: "+2348000000001", lat: 6.6018, lon: 3.3515 },
-    { name: "Demo — Auchi Fix-it Corner", skills: "fans, irons, small appliances", area: "Auchi, Edo", whatsapp: "+2348000000002", lat: 7.0667, lon: 6.2667 },
-    { name: "Demo — Sole Revival Cobbler", skills: "shoes, bags, leather", area: "Yaba, Lagos", whatsapp: "+2348000000003", lat: 6.5158, lon: 3.3898 },
-  ];
-  for (const d of demo) {
-    await client.execute({
-      sql: "INSERT INTO repairers (name, skills, area, whatsapp, phone, lat, lon, source) VALUES (?, ?, ?, ?, '', ?, ?, 'demo')",
-      args: [d.name, d.skills, d.area, d.whatsapp, d.lat, d.lon],
-    });
-  }
+  const rs = await client.execute("DELETE FROM repairers WHERE source = 'demo'");
+  return Number(rs.rowsAffected || 0);
 }
 
 export async function cacheGet(key, ttlMs) {

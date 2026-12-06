@@ -3,3 +3,4 @@ data/*
 !data/osm-snapshot.json
 *.log
 .env
+__pycache__/

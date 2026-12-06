@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { diagnoseImage } from "./src/diagnose.js";
 import { fetchOsmRepairers, mergeRepairers, geocodeCity, snapshotRepairers } from "./src/repairers.js";
-import { addRepairer, listSelfRepairers, seedDemoRepairers, recordEvent, impactStats } from "./src/db.js";
+import { addRepairer, listSelfRepairers, removeDemoRepairers, recordEvent, impactStats } from "./src/db.js";
 import { weightFor } from "./src/weights.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -14,7 +14,10 @@ const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 8 *
 app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(__dirname, "public"), { maxAge: "1h", index: "index.html" }));
 
-await seedDemoRepairers();
+try {
+  const removed = await removeDemoRepairers();
+  if (removed) console.log(`db: removed ${removed} old demo listing(s)`);
+} catch (e) { console.error("demo cleanup:", e.message); }
 
 app.post("/api/diagnose", upload.single("photo"), async (req, res) => {
   try {
@@ -61,17 +64,30 @@ app.get("/api/repairers", async (req, res) => {
     }
     let osm = { list: [], cached: false };
     let overpassSlow = false;
+    let liveFailed = false;
     try {
       const cap = new Promise((_, rej) => setTimeout(() => rej(new Error("overpass overall timeout")), 45000));
       osm = await Promise.race([fetchOsmRepairers(lat, lon), cap]);
     } catch (e) {
       console.error("overpass:", e.message);
-      const snap = snapshotRepairers(lat, lon);
-      if (snap.length) osm = { list: snap, cached: true, snapshot: true };
-      else overpassSlow = true;
+      liveFailed = true;
     }
-    const merged = mergeRepairers(osm.list, await listSelfRepairers(), lat, lon);
-    res.json({ repairers: merged, overpassSlow, snapshot: !!osm.snapshot, placeLabel, lat, lon });
+    let maxKm = 10.5;
+    let snapshotCity = null;
+    if (liveFailed || !osm.list.length) {
+      // Live map lookup failed or found nothing: use the saved OpenStreetMap shops for the
+      // nearest snapshot city (within 50 km).
+      const snap = snapshotRepairers(lat, lon);
+      if (snap.list.length) {
+        osm = { list: snap.list, cached: true, snapshot: true };
+        snapshotCity = snap.city.name;
+        maxKm = snap.city.distanceKm + 25;
+      } else if (liveFailed) {
+        overpassSlow = true;
+      }
+    }
+    const merged = mergeRepairers(osm.list, await listSelfRepairers(), lat, lon, maxKm);
+    res.json({ repairers: merged, overpassSlow, snapshot: !!osm.snapshot, snapshotCity, radiusKm: Math.round(maxKm), placeLabel, lat, lon });
   } catch (err) {
     console.error("repairers error:", err.message);
     res.status(500).json({ error: "could not load repairers" });
