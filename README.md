@@ -2,7 +2,7 @@
 
 ## How to test in 2 minutes
 
-1. Open the live app: **https://fix-it-dont-bin-it.onrender.com** *(free tier — give it 30–60 s to wake on the first visit)*
+1. Open the live app: **https://fix-it-dont-bin-it.deployxa.online** *(hosted on Deployxa — no wake-up wait; backup mirror: https://fix-it-dont-bin-it.onrender.com, free tier, 30–60 s to wake)*
 2. On the **Fix** tab, under **No broken item handy? Try a sample**, tap one of the four photos (frayed charger, dead fan, detached shoe sole, cracked phone screen) — no broken item of your own needed.
 3. Tap **Diagnose it** and read the AI verdict: colour-coded verdict card, likely fault, confidence, tick-off repair steps, tools, and the safety warning. Your photo stays on screen next to the result; if anything fails, tap **Try again**.
 4. Tap **Repairers** (bottom bar on phones, top bar on desktop), type **Lagos**, **Nairobi**, **London** or **Tokyo** and tap **Go** — real repair shops from OpenStreetMap (no shop has to sign up) plus community listings, sorted by distance, with Call / WhatsApp / Directions buttons.
@@ -17,6 +17,10 @@ Fix It, Don't Bin It stops broken items becoming waste. Snap a photo of a broken
 - **Finds help** when it needs a pro: repairers within ~10 km from OpenStreetMap (phone repair, electronics, computers, shoe repair, tailors, bicycles…) plus community self-listings, sorted by distance, one-tap Call / WhatsApp / Directions.
 - **Handles the end honestly** when it's not fixable: which parts are still useful or sellable, and how to dispose of the rest safely (e-waste, batteries).
 - **Counts what we save**: every "I fixed it" adds to a personal tally and a global impact counter, with estimated kilograms of waste avoided.
+
+## Built with sponsor tech
+
+- **Deployxa** (Arbiter Hacks sponsor): production hosting at https://fix-it-dont-bin-it.deployxa.online, auto-deployed from `main` — every push ships live.
 
 ## How it's built
 
@@ -61,7 +65,7 @@ Any OpenAI-compatible vision endpoint works: set `OTARI_ROUTER` and `VISION_MODE
 | `DATA_DIR` | no | where the local SQLite file lives when Turso is not configured |
 | `OTARI_ROUTER` / `VISION_MODEL` | no | override the AI endpoint/model |
 
-Without `TURSO_DATABASE_URL` the app falls back to a local SQLite file — fine for development, but it resets when the host restarts. To persist on Render: create a free [Turso](https://turso.tech) database (`turso db create fixit`, then `turso db show`/`tokens create` for the URL and token) and set both variables in the Render dashboard.
+Without `TURSO_DATABASE_URL` the app falls back to a local SQLite file — fine for development, but it resets when the host restarts. To persist on Deployxa or Render: create a free [Turso](https://turso.tech) database (`turso db create fixit`, then `turso db show`/`tokens create` for the URL and token) and set both variables in the host's project env.
 
 ## What's next
 
@@ -85,4 +89,4 @@ Without `TURSO_DATABASE_URL` the app falls back to a local SQLite file — fine 
 
 ---
 
-Built for **Arbiter Hacks V1** — Theme: *Rethinking Waste*. MIT licensed.
+Built for **Arbiter Hacks V1** — Theme: *Rethinking Waste*. Hosted on [Deployxa](https://deployxa.online) (Arbiter Hacks sponsor). MIT licensed.

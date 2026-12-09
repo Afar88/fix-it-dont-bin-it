@@ -120,6 +120,10 @@ app.get("/api/impact", async (_req, res) => {
   res.json(await impactStats());
 });
 
+app.get("/api/health", (_req, res) => {
+  res.json({ ok: true });
+});
+
 // JSON error handler — keeps API errors machine-readable instead of HTML pages
 app.use((err, _req, res, _next) => {
   if (err?.code === "LIMIT_FILE_SIZE") {
