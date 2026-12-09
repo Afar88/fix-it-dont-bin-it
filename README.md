@@ -8,6 +8,16 @@
 4. Tap **Repairers** (bottom bar on phones, top bar on desktop), type **Lagos**, **Nairobi**, **London** or **Tokyo** and tap **Go** — real repair shops from OpenStreetMap (no shop has to sign up) plus community listings, sorted by distance, with Call / WhatsApp / Directions buttons.
 5. Back on a diagnosis, tap **🎉 I fixed it!** then open the **Impact** tab — your fix just moved the global counters.
 
+## Screenshots
+
+| Diagnose a broken item | Repair steps, tools & safety warning |
+|---|---|
+| ![Home and diagnosis](docs/screens/home.jpg) | ![Repair plan](docs/screens/diagnosis.jpg) |
+
+| Repairers near you | One more item saved |
+|---|---|
+| ![Repairer search](docs/screens/repairers.jpg) | ![Impact after fixing](docs/screens/fixed.jpg) |
+
 ## What it does
 
 Fix It, Don't Bin It stops broken items becoming waste. Snap a photo of a broken item, say what's wrong, and the app:
@@ -38,7 +48,7 @@ Measurement:
 - **`/impact` (in-app Impact tab)**: total diagnoses, the verdict split, items marked fixed, and estimated kilograms of waste avoided — the direct measure of bins avoided.
 - **Verdict accuracy eval**: `scripts/eval/eval.js` runs the production prompt over a labelled set of test photos (`scripts/eval/labelled/<verdict>/`) and writes `scripts/eval/results.json`. The committed results file records the latest accuracy run.
 
-## Running it locally
+## For developers: up and running in 2 minutes
 
 ```bash
 git clone https://github.com/Afar88/fix-it-dont-bin-it.git
